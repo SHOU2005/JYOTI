@@ -29,6 +29,16 @@ export function AuthProvider({ children }) {
     return u;
   }, []);
 
+  const demoLogin = useCallback(async () => {
+    const { data } = await api.post('/api/v1/auth/demo');
+    localStorage.setItem('token', data.access_token);
+    const u = { name: data.name, email: data.email, role: data.role };
+    localStorage.setItem('user', JSON.stringify(u));
+    setToken(data.access_token);
+    setUser(u);
+    return u;
+  }, []);
+
   const signupRequest = useCallback(async (email) => {
     return api.post('/api/v1/auth/signup/request', { email });
   }, []);
@@ -57,11 +67,12 @@ export function AuthProvider({ children }) {
       loading,
       isAuthenticated: !!token && !!user,
       login,
+      demoLogin,
       logout,
       signupRequest,
       signupVerify,
     }),
-    [user, token, loading, login, logout, signupRequest, signupVerify]
+    [user, token, loading, login, demoLogin, logout, signupRequest, signupVerify]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

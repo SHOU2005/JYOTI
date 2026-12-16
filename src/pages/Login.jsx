@@ -10,7 +10,7 @@ export default function Login() {
     const [password, setPassword] = useState('');
     const [err, setErr] = useState('');
     const [loading, setLoading] = useState(false);
-    const { login } = useAuth();
+    const { login, demoLogin } = useAuth();
     const navigate = useNavigate();
 
     const handle = async (e) => {
@@ -22,6 +22,19 @@ export default function Login() {
             navigate(u.role === 'admin' ? '/admin' : '/dashboard');
         } catch (e) {
             setErr(e.response?.data?.detail || 'Login failed. Please check your credentials.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleDemo = async () => {
+        setErr('');
+        setLoading(true);
+        try {
+            await demoLogin();
+            navigate('/dashboard');
+        } catch (e) {
+            setErr(e.response?.data?.detail || 'Demo login is unavailable right now.');
         } finally {
             setLoading(false);
         }
@@ -100,6 +113,10 @@ export default function Login() {
                             {loading ? 'Authenticating...' : 'Sign In'}
                         </Button>
                     </form>
+
+                    <Button type="button" variant="outline" className="w-full h-12 text-[15px] font-semibold mt-3" onClick={handleDemo} disabled={loading}>
+                        Demo Login
+                    </Button>
 
                     <div className="mt-8 text-center text-sm text-zinc-400">
                         Don't have an account?{' '}
